@@ -83,3 +83,27 @@ def detect_language_mix(text: str) -> dict:
         "latin": latin_chars / total,
         "other": max(0, 1 - (arabic_chars + latin_chars) / len(text)) if text else 0,
     }
+
+
+
+# Noise patterns specific to our PDF sources
+NOISE_PATTERNS = [
+    # Penal code header stamp
+    re.compile(r'وحدة\s+الدراسات\s+والت[^\n]*', re.UNICODE),
+    re.compile(r'مركز\s+الدراسات\s+وأبحاث[^\n]*', re.UNICODE),
+    # Page numbers: standalone digits on their own line
+    re.compile(r'(?:^|\n)\s*-?\s*\d{1,4}\s*-?\s*(?:\n|$)', re.MULTILINE),
+    # Font-glyph garbage (non-Arabic, non-Latin, non-digit sequences)
+    re.compile(r'[Ø\]\[<>{}\'\"\\]{2,}', re.UNICODE),
+    # Broken ligature artifacts: ا, ا0 ا* patterns
+    re.compile(r'ا[,،0*]', re.UNICODE),
+]
+
+def clean_article_text(text: str) -> str:
+    """Remove noise specific to Moroccan legal PDF extractions."""
+    for pattern in NOISE_PATTERNS:
+        text = pattern.sub(' ', text)
+    # Collapse excess whitespace created by removals
+    text = EXTRA_WHITESPACE.sub(' ', text)
+    text = LONE_NEWLINES.sub('\n\n', text)
+    return text.strip()
