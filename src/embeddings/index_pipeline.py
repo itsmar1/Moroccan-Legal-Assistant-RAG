@@ -72,7 +72,47 @@ def run_indexing(
     }
 
 
+def run_indexing_from_cache(
+    cache_path: Path = Path("data/metadata/legal_embeddings.pkl"),
+    bm25_path:  Path = Path("data/metadata/bm25_index.pkl"),
+    recreate_collection: bool = True,
+) -> dict:
+    """
+    Load pre-computed embeddings from Kaggle and index into local Qdrant.
+    Skips the embedding step entirely — just uploads vectors to Qdrant.
+    """
+    import pickle
+
+    # Load cache
+    with open(cache_path, "rb") as f:
+        cache = pickle.load(f)
+
+    articles   = cache["articles"]
+    embeddings = cache["embeddings"]
+    logger.info(f"Loaded {len(articles)} articles and embeddings {embeddings.shape} from cache")
+
+    # Index into Qdrant
+    store = LegalVectorStore()
+    store.create_collection(recreate=recreate_collection)
+    store.index_articles(articles, embeddings)
+
+    info = store.collection_info()
+    logger.info(f"Qdrant: {info}")
+
+    return {
+        "articles_indexed": len(articles),
+        "embedding_dim":    embeddings.shape[1],
+        "qdrant_points":    info["points_count"],
+        "bm25_ready":       bm25_path.exists(),
+    }
+
+
 if __name__ == "__main__":
-    result = run_indexing()
+    import sys
+    if "--from-cache" in sys.argv:
+        result = run_indexing_from_cache()
+    else:
+        result = run_indexing(recreate_collection=True)
     for k, v in result.items():
         print(f"{k}: {v}")
+

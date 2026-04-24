@@ -122,9 +122,9 @@ class LegalVectorStore:
                 )]
             )
 
-        results = self.client.search(
+        results = self.client.query_points(
             collection_name=QDRANT_COLLECTION,
-            query_vector=query_vector.tolist(),
+            query=query_vector.tolist(),
             limit=top_k,
             query_filter=search_filter,
             with_payload=True,
@@ -132,7 +132,7 @@ class LegalVectorStore:
 
         return [
             {**r.payload, "score": r.score}
-            for r in results
+            for r in results.points
         ]
 
     def get_by_article_id(self, article_id: str) -> dict | None:
