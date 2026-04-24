@@ -1,4 +1,3 @@
-# src/embeddings/embedder.py
 from sentence_transformers import SentenceTransformer
 from loguru import logger
 import numpy as np
