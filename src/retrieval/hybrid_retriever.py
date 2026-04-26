@@ -48,6 +48,36 @@ def reciprocal_rank_fusion(
     return merged
 
 
+# Domain-specific query expansions for common legal concepts.
+# These map natural-language question terms to the specific Arabic
+# legal vocabulary used in Moroccan codes.
+LEGAL_QUERY_EXPANSIONS = {
+    "السرقة البسيطة":  "سارق اختلس يعاقب بالحبس سنه خمس سنوات سرقه",
+    "السرقة":          "سارق اختلس يعاقب بالحبس سرقه السارق",
+    "الزواج":          "الزواج الزوجيه عقد الزواج اهليه",
+    "الطلاق":          "الطلاق التطليق الخلع فراق",
+    "الحد الأدنى للأجر": "الحد الادنى للاجر SMIG اجر",
+    "عقوبة":           "يعاقب العقوبه الحبس السجن الغرامه",
+    "الإرث":           "الارث التركه الوارث الميراث",
+    "النفقة":          "النفقه النفقه الزوجيه نفقه الاطفال",
+}
+
+
+def expand_query(query: str) -> str:
+    """
+    Expand query with domain-specific legal vocabulary.
+    Appended terms improve BM25 recall for legal concepts that are
+    phrased differently in questions vs. in legal article text.
+    """
+    expanded = query
+    for term, expansion in LEGAL_QUERY_EXPANSIONS.items():
+        if term in query:
+            expanded = f"{query} {expansion}"
+            logger.debug(f"Query expanded: '{term}' → added '{expansion}'")
+            break
+    return expanded
+
+
 class HybridRetriever:
 
     def __init__(self):
@@ -63,15 +93,10 @@ class HybridRetriever:
         top_k: int = RETRIEVAL_TOP_K,
         code_slug: str | None = None,
     ) -> list[dict]:
-        """
-        Retrieve top-k articles using hybrid dense+sparse search.
+        # Expand query for better BM25 recall on legal vocabulary
+        expanded_query = expand_query(query)
 
-        Args:
-            query:     User question in any language
-            top_k:     Number of candidates to return before reranking
-            code_slug: Optional filter to search within one legal code only
-        """
-        # Dense retrieval
+        # Dense retrieval uses original query (embedding handles semantics)
         query_vector = self.embedder.embed_query(query)
         dense_results = self.store.search(
             query_vector,
@@ -79,8 +104,8 @@ class HybridRetriever:
             code_slug=code_slug,
         )
 
-        # Sparse retrieval
-        sparse_results = self.bm25.search(query, top_k=top_k)
+        # BM25 uses expanded query (benefits from explicit legal terms)
+        sparse_results = self.bm25.search(expanded_query, top_k=top_k)
 
         # Merge with RRF
         merged = reciprocal_rank_fusion(dense_results, sparse_results)

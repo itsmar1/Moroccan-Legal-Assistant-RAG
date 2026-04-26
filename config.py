@@ -34,7 +34,7 @@ OLLAMA_BASE_URL   = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL      = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")   # best Arabic support in Ollama ecosystem
 
 # Retrieval
-RETRIEVAL_TOP_K        = 10   # candidates from vector search
+RETRIEVAL_TOP_K        = 15   # was 10 — gives RRF more candidates to work with
 RERANK_TOP_K           = 3    # articles passed to LLM after reranking
 
 # Legal codes registry

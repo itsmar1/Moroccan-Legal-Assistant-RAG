@@ -18,6 +18,37 @@ class RAGResponse:
     model:        str
 
 
+
+CODE_KEYWORDS = {
+    "penal_code":      ["عقوبة", "يعاقب", "جريمة", "جنحة", "جناية", "السجن", "الحبس",
+                        "القانون الجنائي", "سرقة", "قتل", "اغتصاب", "احتيال"],
+    "family_code":     ["زواج", "طلاق", "نفقة", "حضانة", "مهر", "خلع", "مدونة الأسرة",
+                        "الزوج", "الزوجة", "الميراث", "الأسرة"],
+    "labor_code":      ["أجر", "عمل", "شغل", "عامل", "أجير", "فصل", "عطلة", "مدونة الشغل"],
+    "commercial_code": ["تجارة", "شركة", "تاجر", "عقد تجاري", "إفلاس", "القانون التجاري"],
+    "constitution":    ["دستور", "حقوق", "حريات", "برلمان", "حكومة", "ملك"],
+}
+
+
+def detect_code(query: str) -> str | None:
+    """
+    Detect which legal code a query most likely targets.
+    Returns code_slug or None if ambiguous.
+    """
+    query_lower = query.lower()
+    scores = {}
+    for code_slug, keywords in CODE_KEYWORDS.items():
+        score = sum(1 for kw in keywords if kw in query_lower)
+        if score > 0:
+            scores[code_slug] = score
+
+    if not scores:
+        return None
+    best = max(scores, key=lambda k: scores[k])
+    # Only filter if signal is unambiguous
+    return best if scores[best] >= 2 else None
+
+
 class MoroccanLegalRAG:
     """
     Full RAG pipeline for Moroccan legal question answering.
@@ -58,6 +89,12 @@ class MoroccanLegalRAG:
             top_k:     Retrieval candidates before reranking
         """
         logger.info(f"Query: {question[:80]}")
+
+        # Auto-detect legal code if not explicitly provided
+        if code_slug is None:
+            code_slug = detect_code(question)
+            if code_slug:
+                logger.debug(f"Auto-detected code: {code_slug}")
 
         # Stage 1: Retrieve
         candidates = self.retriever.retrieve(
