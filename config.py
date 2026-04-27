@@ -30,6 +30,7 @@ QDRANT_COLLECTION = "moroccan_legal"
 
 # LLM
 GEMINI_API_KEY    = os.getenv("GEMINI_API_KEY")
+GROQ_API_KEY      = os.getenv("GROQ_API_KEY")
 OLLAMA_BASE_URL   = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL      = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")   # best Arabic support in Ollama ecosystem
 

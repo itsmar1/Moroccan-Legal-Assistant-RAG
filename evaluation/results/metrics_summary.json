@@ -1,0 +1,60 @@
+{
+  "total_questions": 50,
+  "recall_at_3": 0.42,
+  "recall_at_10": 0.64,
+  "citation_accuracy": 0.42,
+  "answer_rate": 0.9,
+  "avg_latency_sec": 4.7298,
+  "by_language": {
+    "ar": {
+      "n": 35,
+      "recall_at_3": 0.42857142857142855,
+      "citation_accuracy": 0.42857142857142855,
+      "answer_rate": 0.8571428571428571
+    },
+    "en": {
+      "n": 10,
+      "recall_at_3": 0.4,
+      "citation_accuracy": 0.4,
+      "answer_rate": 1.0
+    },
+    "fr": {
+      "n": 5,
+      "recall_at_3": 0.4,
+      "citation_accuracy": 0.4,
+      "answer_rate": 1.0
+    }
+  },
+  "by_code": {
+    "family_code": {
+      "n": 15,
+      "recall_at_3": 0.4666666666666667,
+      "citation_accuracy": 0.4666666666666667,
+      "answer_rate": 0.9333333333333333
+    },
+    "penal_code": {
+      "n": 15,
+      "recall_at_3": 0.3333333333333333,
+      "citation_accuracy": 0.3333333333333333,
+      "answer_rate": 0.7333333333333333
+    },
+    "labor_code": {
+      "n": 10,
+      "recall_at_3": 0.2,
+      "citation_accuracy": 0.2,
+      "answer_rate": 1.0
+    },
+    "commercial_code": {
+      "n": 5,
+      "recall_at_3": 0.4,
+      "citation_accuracy": 0.4,
+      "answer_rate": 1.0
+    },
+    "constitution": {
+      "n": 5,
+      "recall_at_3": 1.0,
+      "citation_accuracy": 1.0,
+      "answer_rate": 1.0
+    }
+  }
+}

@@ -1,7 +1,8 @@
 from google import genai
 from google.genai import types
+from groq import Groq
 from loguru import logger
-from config import GEMINI_API_KEY
+from config import GEMINI_API_KEY, GROQ_API_KEY
 
 
 class GeminiClient:
@@ -34,3 +35,30 @@ class GeminiClient:
         )
 
         return response.text.strip()
+
+
+class GroqClient:
+    """
+    Groq API client — free tier, 14,400 req/day, fast inference.
+    Using Llama 3.3 70B: best Arabic quality available on Groq free tier.
+    """
+
+    def __init__(self, model: str = "llama-3.3-70b-versatile"):
+        from groq import Groq
+        self.client     = Groq(api_key=GROQ_API_KEY)
+        self.model_name = model
+        logger.info(f"Groq client ready — model: {model}")
+
+    def generate(
+        self,
+        prompt: str,
+        temperature: float = 0.1,
+        max_tokens: int = 1024,
+    ) -> str:
+        response = self.client.chat.completions.create(
+            model=self.model_name,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        return response.choices[0].message.content.strip()

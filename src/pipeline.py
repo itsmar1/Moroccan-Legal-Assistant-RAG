@@ -3,7 +3,7 @@ from loguru import logger
 from src.retrieval.hybrid_retriever import HybridRetriever
 from src.retrieval.reranker import Reranker
 from src.retrieval.citation_extractor import extract_citations, Citation
-from src.generation.llm_client import GeminiClient
+from src.generation.llm_client import GeminiClient, GroqClient
 from src.generation.prompt_templates import build_legal_qa_prompt
 from config import RETRIEVAL_TOP_K, RERANK_TOP_K
 
@@ -67,12 +67,16 @@ class MoroccanLegalRAG:
         RAGResponse      (answer + citations)
     """
 
-    def __init__(self):
+    def __init__(self, llm_backend: str = "gemini"):
         logger.info("Initializing MoroccanLegalRAG pipeline")
         self.retriever  = HybridRetriever()
         self.reranker   = Reranker()
-        self.llm        = GeminiClient()
-        logger.info("Pipeline ready")
+        if llm_backend == "groq":
+            self.llm = GroqClient()
+        else:
+            self.llm = GeminiClient()
+
+        logger.info(f"Pipeline ready — LLM: {self.llm.model_name}")
 
     def query(
         self,
