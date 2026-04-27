@@ -1,0 +1,12 @@
+arabic-reshaper~=3.0.0
+python-bidi~=0.6.7
+loguru~=0.7.3
+tqdm~=4.67.3
+streamlit~=1.56.0
+rank-bm25~=0.2.2
+numpy~=2.4.4
+sentence-transformers~=5.4.1
+python-dotenv~=1.2.2
+qdrant-client~=1.17.1
+protobuf~=7.34.1
+groq~=1.2.0
