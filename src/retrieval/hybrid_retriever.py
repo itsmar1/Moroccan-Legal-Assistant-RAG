@@ -3,7 +3,7 @@ from loguru import logger
 from src.embeddings.embedder import ArabicLegalEmbedder
 from src.embeddings.vector_store import LegalVectorStore
 from src.embeddings.sparse_retriever import BM25Retriever
-from config import RETRIEVAL_TOP_K
+from config import RETRIEVAL_TOP_K, BM25_PATH
 
 
 def reciprocal_rank_fusion(
@@ -84,7 +84,7 @@ class HybridRetriever:
         self.embedder = ArabicLegalEmbedder()
         self.store    = LegalVectorStore()
         self.bm25     = BM25Retriever()
-        self.bm25.load(Path("data/metadata/bm25_index.pkl"))
+        self.bm25.load(BM25_PATH)
         logger.info("HybridRetriever ready")
 
     def retrieve(

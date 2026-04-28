@@ -6,10 +6,12 @@ from qdrant_client.models import (
     Filter,
     FieldCondition,
     MatchValue,
+    PayloadSchemaType
 )
 from loguru import logger
 from tqdm import tqdm
 import uuid
+import time
 import json
 from config import (
     QDRANT_URL,
@@ -26,6 +28,7 @@ class LegalVectorStore:
         self.client = QdrantClient(
             url=QDRANT_URL,
             api_key=QDRANT_API_KEY,
+            timeout=60,  # increase from default 5s to 60s
         )
         logger.info(f"Connected to Qdrant at {QDRANT_URL}")
 
@@ -54,6 +57,19 @@ class LegalVectorStore:
                 distance=Distance.COSINE,
             ),
         )
+
+        # Create payload indexes — required by Qdrant cloud for filtered search
+        self.client.create_payload_index(
+            collection_name=QDRANT_COLLECTION,
+            field_name="article_id",
+            field_schema=PayloadSchemaType.KEYWORD,
+        )
+        self.client.create_payload_index(
+            collection_name=QDRANT_COLLECTION,
+            field_name="code_slug",
+            field_schema=PayloadSchemaType.KEYWORD,
+        )
+
         logger.info(f"Created collection '{QDRANT_COLLECTION}' (dim={EMBEDDING_DIM})")
 
     def index_articles(
@@ -87,21 +103,34 @@ class LegalVectorStore:
             points.append(point)
 
             # Upload in batches
-            if len(points) == EMBEDDING_BATCH:
+            if len(points) == 32:   # was EMBEDDING_BATCH (64) — smaller batches for cloud
+                self._upsert_with_retry(points)
+                points = []
+                time.sleep(0.1)  # small pause between batches
+
+        # Upload remaining
+        if points:
+            self._upsert_with_retry(points)
+
+        logger.info("Indexing complete")
+
+
+    def _upsert_with_retry(self, points: list, max_retries: int = 3) -> None:
+        """Upsert with exponential backoff for cloud connections."""
+        for attempt in range(max_retries):
+            try:
                 self.client.upsert(
                     collection_name=QDRANT_COLLECTION,
                     points=points,
                 )
-                points = []
+                return
+            except Exception as e:
+                if attempt == max_retries - 1:
+                    raise
+                wait = 2 ** attempt
+                logger.warning(f"Upsert failed (attempt {attempt + 1}/{max_retries}), retrying in {wait}s: {e}")
+                time.sleep(wait)
 
-        # Upload remaining
-        if points:
-            self.client.upsert(
-                collection_name=QDRANT_COLLECTION,
-                points=points,
-            )
-
-        logger.info("Indexing complete")
 
     def search(
         self,

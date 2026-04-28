@@ -11,6 +11,8 @@ DATA_DIR = ROOT_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"
 PROCESSED_DIR = DATA_DIR / "processed"
 EVAL_DIR    = DATA_DIR / "eval"
+METADATA_DIR  = DATA_DIR / "metadata"
+BM25_PATH     = METADATA_DIR / "bm25_index.pkl"
 
 
 # Embedding model
