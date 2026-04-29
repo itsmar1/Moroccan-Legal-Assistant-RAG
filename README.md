@@ -8,6 +8,9 @@ evaluation framework.
 > article from Moroccan law that supports each answer.
 
 
+https://github.com/user-attachments/assets/35d60d72-3965-4941-82fa-e990a45fdb7b
+
+
 ---
 
 ## Architecture
